@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 
 interface Todo {
   id: number
@@ -6,12 +6,27 @@ interface Todo {
   done: boolean
 }
 
+const STORAGE_KEY = 'todos'
+
+function loadTodos(): Todo[] {
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY)
+    return stored ? JSON.parse(stored) : [
+      { id: 1, text: 'Buy groceries', done: false },
+      { id: 2, text: 'Read a book', done: true },
+    ]
+  } catch {
+    return []
+  }
+}
+
 export default function App() {
-  const [todos, setTodos] = useState<Todo[]>([
-    { id: 1, text: 'Buy groceries', done: false },
-    { id: 2, text: 'Read a book', done: true },
-  ])
+  const [todos, setTodos] = useState<Todo[]>(loadTodos)
   const [input, setInput] = useState('')
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(todos))
+  }, [todos])
 
   function addTodo() {
     const text = input.trim()
